@@ -301,16 +301,18 @@ def fetch_jobs_category(code):
 
 def build_jobs():
     """台灣就業通刊登中職缺 → 依課程主題統計（職缺數、需求人數、月薪下限中位數、常見職務）"""
-    rows, capped = [], []
+    rows, capped, failed = [], [], []
     with ThreadPoolExecutor(6) as ex:
         for code, part in ex.map(lambda c: _safe(fetch_jobs_category, c), range(1, 31)):
-            if part is None:
+            if part is False:
+                failed.append(code)
                 continue
             rows += part
             if len(part) >= 1000:
                 capped.append(code)
-    if not rows:
-        print("✗ 職缺清單抓取失敗，網頁將不顯示就業前景", file=sys.stderr)
+    if failed or not rows:
+        # 少一類數字就失真，寧可沿用上一版
+        print(f"✗ 職缺類別 {failed} 重試後仍失敗，本次不更新職缺統計", file=sys.stderr)
         return None
     cnt, persons, sal, titles = Counter(), Counter(), defaultdict(list), defaultdict(Counter)
     for r in rows:
@@ -342,12 +344,16 @@ def build_jobs():
     }
 
 
-def _safe(fn, arg):
-    try:
-        return fn(arg)
-    except Exception as e:
-        print(f"  ! 職缺類別 {arg:02d} 失敗：{e}", file=sys.stderr)
-        return arg, None
+def _safe(fn, arg, tries=3):
+    """網路偶爾中斷（IncompleteRead 等），最多重試 3 次"""
+    import time
+    for i in range(tries):
+        try:
+            return fn(arg)
+        except Exception as e:
+            print(f"  ! 職缺類別 {arg:02d} 第 {i + 1} 次失敗：{e}", file=sys.stderr)
+            time.sleep(3 * (i + 1))
+    return arg, False  # False＝重試後仍失敗（None 才是正常的「沒有這類」）
 
 
 def main():
