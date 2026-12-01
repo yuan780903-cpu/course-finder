@@ -1,0 +1,1675 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="navy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>職訓課程查詢統計台</title>
+<meta name="description" content="全台職訓課程一站查詢：產業人才投資方案、分署自辦在職訓練、職前訓練，含報名狀態、自付額試算與統計圖表。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ========== 配色（三套）========== */
+:root, [data-theme="navy"] {
+  --bg: #1d2148;
+  --bg2: #232859;
+  --panel: #282e63;
+  --panel-hi: #31387a;
+  --well: #17192b;
+  --well-line: #262940;
+  --text: #eef0ff;
+  --text-2: #b9bde3;
+  --text-3: #8a8fbf;
+  --accent: #7b8cf0;
+  --accent-2: #5f6fd8;
+  --accent-ink: #ffffff;
+  --ok: #3fd27a;
+  --warn: #f0b04a;
+  --danger: #ff8a7a;
+  --shadow-dark: rgba(8, 10, 30, .55);
+  --shadow-light: rgba(120, 130, 220, .14);
+  --c1: #7b8cf0;
+  --c2: #f0a14b;
+  --c3: #4cc38a;
+  color-scheme: dark;
+}
+[data-theme="forest"] {
+  --bg: #13261f;
+  --bg2: #183027;
+  --panel: #1d3a2f;
+  --panel-hi: #24493b;
+  --well: #0f1a16;
+  --well-line: #1d2c26;
+  --text: #ecf8f1;
+  --text-2: #b4d6c4;
+  --text-3: #80a895;
+  --accent: #4fc995;
+  --accent-2: #34a877;
+  --accent-ink: #062016;
+  --ok: #7be0a6;
+  --warn: #f0c35a;
+  --danger: #ff9580;
+  --shadow-dark: rgba(0, 10, 6, .55);
+  --shadow-light: rgba(110, 220, 170, .10);
+  --c1: #4fc995;
+  --c2: #f0c35a;
+  --c3: #82aef5;
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --bg: #e7eaf6;
+  --bg2: #eef0f9;
+  --panel: #eef0f9;
+  --panel-hi: #ffffff;
+  --well: #ffffff;
+  --well-line: #e3e6f2;
+  --text: #1c2047;
+  --text-2: #4a4f7a;
+  --text-3: #7a7fa6;
+  --accent: #5566d9;
+  --accent-2: #4252c2;
+  --accent-ink: #ffffff;
+  --ok: #17a456;
+  --warn: #c98512;
+  --danger: #d6453a;
+  --shadow-dark: rgba(150, 158, 200, .45);
+  --shadow-light: rgba(255, 255, 255, .9);
+  --c1: #5566d9;
+  --c2: #dd7a22;
+  --c3: #1f9e63;
+  color-scheme: light;
+}
+
+/* ========== 基本 ========== */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: "Noto Sans TC", system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  background: radial-gradient(1200px 700px at 70% -10%, var(--bg2), var(--bg)) fixed, var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+.num { font-variant-numeric: tabular-nums; }
+
+.raised {
+  background: var(--panel);
+  box-shadow: 10px 10px 24px var(--shadow-dark), -6px -6px 18px var(--shadow-light);
+}
+.inset {
+  background: var(--well);
+  box-shadow: inset 4px 4px 12px var(--shadow-dark), inset -2px -2px 8px var(--shadow-light);
+}
+
+/* ========== 版面 ========== */
+.app {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 32px;
+  padding: 24px;
+  max-width: 1680px;
+  margin: 0 auto;
+}
+
+/* ========== 側欄 ========== */
+.side {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  height: calc(100vh - 48px);
+  border-radius: 32px;
+  padding: 36px 22px 24px;
+  display: flex;
+  flex-direction: column;
+}
+.brand { text-align: center; padding-bottom: 24px; border-bottom: 1px solid var(--well-line); margin-bottom: 18px; }
+.brand h1 {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 2px;
+  background: linear-gradient(135deg, var(--accent), var(--text-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.brand p { margin: 6px 0 0; font-size: 12px; letter-spacing: 3px; color: var(--text-3); }
+
+.nav { list-style: none; margin: 0; padding: 0; flex: 1; overflow-y: auto; }
+.nav a, .nav button, .nav summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 20px;
+  margin: 4px 0;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--text-2);
+  cursor: pointer;
+  text-align: left;
+  transition: background .2s, color .2s;
+}
+.nav summary { list-style: none; }
+.nav summary::-webkit-details-marker { display: none; }
+.nav a:hover, .nav button:hover, .nav summary:hover { color: var(--text); background: var(--panel-hi); }
+.nav a.active {
+  color: var(--text);
+  background: var(--well);
+  box-shadow: 6px 6px 14px var(--shadow-dark);
+}
+.nav svg { width: 22px; height: 22px; flex: none; stroke: currentColor; }
+.nav .badge { margin-left: auto; }
+.nav .sub { padding: 0 8px 6px 56px; display: grid; gap: 4px; }
+.nav .sub a { font-size: 14px; padding: 8px 12px; font-weight: 500; }
+.nav-sep { border-top: 1px solid var(--well-line); margin: 12px 0; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, var(--accent), var(--accent-2));
+  color: var(--accent-ink);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 3px 3px 8px var(--shadow-dark);
+}
+.badge.dark { background: var(--well); color: var(--text); }
+
+/* ========== 主區 ========== */
+.main { border-radius: 40px; padding: 32px 40px 48px; min-width: 0; }
+
+.topbar { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.topbar h2 { margin: 0; font-size: 40px; font-weight: 900; letter-spacing: 1px; }
+.pill {
+  flex: 1;
+  min-width: 280px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px 12px 24px;
+  border-radius: 999px;
+  font-size: 17px;
+  color: var(--text-2);
+}
+.pill .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); flex: none; }
+.pill .date { margin-left: auto; padding: 4px 16px; border-radius: 999px; background: var(--panel); font-size: 15px; color: var(--text-2); }
+.top-actions { display: flex; gap: 14px; }
+.round-btn {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  border: 0;
+  display: grid; place-items: center;
+  cursor: pointer;
+  background: linear-gradient(145deg, var(--accent), var(--accent-2));
+  color: var(--accent-ink);
+  box-shadow: 6px 6px 16px var(--shadow-dark), -4px -4px 12px var(--shadow-light);
+  transition: transform .15s;
+}
+.round-btn:hover { transform: translateY(-2px); }
+.round-btn svg { width: 26px; height: 26px; stroke: currentColor; }
+
+.intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin: 32px 0 26px; }
+.intro h3 { margin: 0 0 4px; font-size: 26px; font-weight: 900; }
+.intro p { margin: 0; color: var(--text-2); font-size: 15px; }
+.intro p a { color: var(--accent); }
+.intro-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn {
+  border: 0;
+  padding: 14px 26px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  background: var(--well);
+  color: var(--text);
+  box-shadow: 5px 5px 12px var(--shadow-dark), -3px -3px 10px var(--shadow-light);
+}
+.btn.primary { background: linear-gradient(145deg, var(--accent), var(--accent-2)); color: var(--accent-ink); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ========== 統計卡片 ========== */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-bottom: 36px; }
+.stat {
+  border-radius: 32px;
+  padding: 26px 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+.stat .ico {
+  width: 86px; height: 86px;
+  flex: none;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: linear-gradient(145deg, var(--accent), var(--accent-2));
+  color: var(--accent-ink);
+  box-shadow: 6px 6px 14px var(--shadow-dark), -4px -4px 10px var(--shadow-light);
+}
+.stat .ico svg { width: 34px; height: 34px; stroke: currentColor; }
+.stat .val { font-size: 40px; font-weight: 900; line-height: 1.1; }
+.stat .val small { font-size: 17px; font-weight: 700; margin-left: 4px; color: var(--text-2); }
+.stat .lbl { font-size: 15px; color: var(--text-2); }
+.stat .lbl b { color: var(--text); font-weight: 700; }
+.stat .lbl span { display: block; white-space: nowrap; }
+@media (min-width: 961px) and (max-width: 1500px) {
+  .stat { padding: 22px 18px; gap: 14px; }
+  .stat .ico { width: 64px; height: 64px; }
+  .stat .ico svg { width: 26px; height: 26px; }
+  .stat .val { font-size: 34px; }
+}
+
+/* ========== 區塊卡 ========== */
+.grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 32px; margin-bottom: 32px; }
+.grid.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.grid.full { grid-template-columns: minmax(0, 1fr); }
+.card { border-radius: 36px; padding: 26px 26px 26px; scroll-margin-top: 24px; min-width: 0; }
+.card-head { display: flex; align-items: center; gap: 12px; padding: 0 10px 18px; }
+.card-head .bullet { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, var(--text-3)); box-shadow: 0 0 8px var(--shadow-light); }
+.card-head h4 { margin: 0; font-size: 22px; font-weight: 900; }
+.card-head .en { margin-left: auto; font-size: 13px; letter-spacing: 2px; color: var(--text-3); }
+.well { border-radius: 26px; padding: 24px 26px; min-height: 220px; }
+.placeholder {
+  height: 100%;
+  min-height: 180px;
+  border: 2px dashed var(--well-line);
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--text-3);
+  padding: 20px;
+  font-size: 15px;
+}
+.placeholder b { display: block; color: var(--text-2); font-size: 16px; margin-bottom: 4px; }
+
+/* ========== 查詢條件 ========== */
+.hint { margin: 0 0 14px; font-size: 14px; color: var(--text-3); }
+.hint.accent { color: var(--accent); font-weight: 700; font-size: 15px; }
+.fld { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fld > span { font-size: 14px; color: var(--text-2); }
+.fld input, .fld select {
+  width: 100%;
+  border: 0;
+  outline: none;
+  border-radius: 16px;
+  padding: 13px 16px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--text);
+  background: var(--panel);
+  box-shadow: inset 3px 3px 8px var(--shadow-dark), inset -2px -2px 6px var(--shadow-light);
+}
+.fld input::placeholder { color: var(--text-3); }
+.fld input:focus, .fld select:focus { box-shadow: inset 3px 3px 8px var(--shadow-dark), 0 0 0 2px var(--accent); }
+.sel { position: relative; }
+.sel select { appearance: none; -webkit-appearance: none; padding-right: 40px; cursor: pointer; }
+.sel::after {
+  content: ""; position: absolute; right: 18px; top: 50%;
+  width: 8px; height: 8px; margin-top: -6px;
+  border-right: 2px solid var(--text-2); border-bottom: 2px solid var(--text-2);
+  transform: rotate(45deg); pointer-events: none;
+}
+.sel select.on { color: var(--accent); font-weight: 700; }
+.fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; margin-top: 16px; }
+.fbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; font-size: 14px; color: var(--text-2); flex-wrap: wrap; }
+.btn.small { padding: 9px 18px; font-size: 14px; }
+.btn.danger { color: var(--danger); }
+
+/* ========== 結果表格 ========== */
+.rbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.rbar .hint { margin: 0; }
+.rbar.bottom { margin: 14px 0 0; }
+.pager { display: flex; align-items: center; gap: 10px; }
+.pager button {
+  border: 0; border-radius: 999px; padding: 9px 18px; font-weight: 700; font-size: 14px; cursor: pointer;
+  background: var(--panel); color: var(--text);
+  box-shadow: 4px 4px 10px var(--shadow-dark), -2px -2px 8px var(--shadow-light);
+}
+.pager button:disabled { opacity: .35; cursor: default; box-shadow: none; }
+.pager span { font-size: 14px; color: var(--text-2); min-width: 64px; text-align: center; }
+.tbl-wrap { overflow-x: auto; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 980px; }
+.tbl th {
+  text-align: left; font-size: 14px; font-weight: 700; color: var(--text-2);
+  padding: 14px 12px; border-bottom: 1px solid var(--well-line); white-space: nowrap; user-select: none;
+}
+.tbl th[data-sort] { cursor: pointer; }
+.tbl th[data-sort]:hover { color: var(--text); }
+.tbl th .arr { margin-left: 4px; color: var(--accent); }
+.tbl td { padding: 14px 12px; border-bottom: 1px solid var(--well-line); vertical-align: top; }
+.tbl tbody tr.row { cursor: pointer; transition: background .15s; }
+.tbl tbody tr.row:hover { background: var(--panel); }
+.tbl tbody tr.row.open { background: var(--panel); }
+.tbl .c-name { width: 26%; }
+.tbl .c-name a { color: var(--accent); font-weight: 700; text-decoration: none; line-height: 1.5; }
+.tbl .c-name a:hover { text-decoration: underline; }
+.tbl .sub { display: block; font-size: 13px; color: var(--text-3); margin-top: 2px; }
+.tbl .c-addr { width: 18%; color: var(--text-2); font-size: 14px; }
+.tbl .c-date { white-space: nowrap; }
+.tbl .est { font-size: 12px; color: var(--warn); margin-left: 2px; }
+.tbl .c-plan, .tbl .c-city { white-space: nowrap; }
+.tag {
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  padding: 5px 14px; border-radius: 999px; font-size: 14px; font-weight: 700;
+  background: var(--panel); box-shadow: inset 2px 2px 5px var(--shadow-dark);
+}
+.tag::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+.tag.s-open { color: var(--ok); }
+.tag.s-soon { color: var(--warn); }
+.tag.s-closed { color: var(--danger); }
+.tag.s-started, .tag.s-none { color: var(--text-3); }
+.empty { text-align: center; padding: 48px 12px !important; color: var(--text-3); cursor: default; }
+
+/* 展開詳細 */
+.tbl tr.detail td { background: var(--panel); padding: 4px 18px 22px; }
+.dgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 22px; font-size: 14px; }
+.dgrid dt { color: var(--text-3); font-size: 13px; }
+.dgrid dd { margin: 2px 0 0; color: var(--text); }
+.dgrid .wide { grid-column: 1 / -1; }
+.dgrid .content { white-space: pre-wrap; color: var(--text-2); line-height: 1.7; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 3px 12px; border-radius: 999px; font-size: 13px; background: var(--well); color: var(--text-2); }
+.dlink { display: inline-block; margin-top: 4px; text-decoration: none; }
+
+/* ========== 圖表：長條清單 ========== */
+.bars { display: grid; gap: 2px; }
+.bars.scroll { max-height: 468px; overflow-y: auto; padding-right: 6px; scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
+.bar-row {
+  display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 3.6em; align-items: center; gap: 14px;
+  width: 100%; border: 0; background: none; padding: 9px 12px; border-radius: 12px;
+  cursor: pointer; text-align: left; font-size: 15px; color: var(--text); transition: background .15s, opacity .15s;
+}
+.bar-row:hover { background: var(--panel); }
+.bar-row.on { background: var(--panel); box-shadow: inset 0 0 0 2px var(--accent); }
+.bar-row.dim { opacity: .5; }
+.bar-row .bl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-row .bt { height: 20px; }
+.bar-row .bt i { display: block; height: 100%; min-width: 3px; border-radius: 4px 7px 7px 4px; background: var(--accent); transition: width .3s; }
+.bar-row .bn { text-align: right; font-weight: 700; }
+.bars .none { padding: 30px 0; text-align: center; color: var(--text-3); }
+
+/* ========== 圖表：各月堆疊 ========== */
+.mhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--text-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 13px; height: 13px; border-radius: 3px; }
+.seg { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--panel); box-shadow: inset 2px 2px 6px var(--shadow-dark); }
+.seg button { border: 0; background: none; padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 14px; color: var(--text-2); cursor: pointer; }
+.seg button.on { background: var(--well); color: var(--text); box-shadow: 3px 3px 8px var(--shadow-dark); }
+.mchart { position: relative; height: 320px; margin-left: 44px; }
+.mplot { position: absolute; inset: 0 0 28px 0; }
+.gl { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--well-line); }
+.gl span { position: absolute; right: 100%; margin-right: 10px; transform: translateY(-50%); font-size: 13px; color: var(--text-3); }
+.mcols { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 4px; }
+.mcol {
+  flex: 1; min-width: 0; height: 100%; border: 0; padding: 0; background: none; cursor: pointer;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center; border-radius: 10px 10px 0 0; color: var(--text-2);
+}
+.mcol:hover, .mcol.hot { background: color-mix(in srgb, var(--panel) 70%, transparent); }
+.mcol.nofilter { cursor: default; }
+.mcol.dim { opacity: .4; }
+.mcol .mv { font-size: 13px; margin-bottom: 4px; }
+.mcol .stack { width: 64%; max-width: 48px; display: flex; flex-direction: column-reverse; border-radius: 4px 4px 0 0; overflow: hidden; transition: height .3s; }
+.mcol .stack i { display: block; width: 100%; border-top: 1px solid var(--well); }
+.mx { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; display: flex; gap: 4px; }
+.mx span { flex: 1; min-width: 0; text-align: center; font-size: 13px; color: var(--text-3); white-space: nowrap; overflow: hidden; }
+.mtip {
+  position: absolute; z-index: 5; pointer-events: none; min-width: 150px;
+  padding: 12px 14px; border-radius: 14px; font-size: 14px;
+  background: var(--well); color: var(--text); box-shadow: 6px 6px 18px var(--shadow-dark);
+}
+.mtip b { display: block; margin-bottom: 4px; }
+.mtip div { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.mtip div span { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); }
+.mtip div i { width: 10px; height: 10px; border-radius: 2px; }
+.mtip .tot { border-top: 1px solid var(--well-line); margin-top: 4px; padding-top: 4px; font-weight: 700; }
+.mnote { margin: 10px 0 0; }
+
+/* ========== 圖表：交叉熱度表 ========== */
+.pivot-wrap { max-height: 468px; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
+.pivot { border-collapse: separate; border-spacing: 5px; font-size: 14px; width: 100%; }
+.pivot th { font-weight: 700; color: var(--text-2); padding: 4px 6px; white-space: nowrap; cursor: pointer; background: var(--well); }
+.pivot thead th { position: sticky; top: 0; z-index: 2; font-size: 13px; }
+.pivot thead th:first-child { cursor: default; text-align: left; }
+.pivot tbody th { text-align: left; position: sticky; left: 0; z-index: 1; }
+.pivot th:hover:not(:first-child), .pivot tbody th:hover { color: var(--text); }
+.pivot th.on { color: var(--accent); }
+.pivot td {
+  min-width: 64px; height: 40px; text-align: right; padding: 0 12px; border-radius: 10px;
+  font-weight: 700; cursor: pointer; transition: transform .1s;
+}
+.pivot td:hover { transform: scale(1.05); }
+.pivot td.zero { color: var(--text-3); text-align: center; font-weight: 400; cursor: default; }
+.pivot td.zero:hover { transform: none; }
+.pivot td.on { box-shadow: 0 0 0 2px var(--text); }
+.pivot td.sum { background: none !important; color: var(--text-2); cursor: default; }
+.pivot td.sum:hover { transform: none; }
+
+/* ========== 加值功能 ========== */
+.seg.sm button { padding: 6px 12px; font-size: 13px; }
+.card-head .seg { margin-left: auto; }
+.rbar.tools { margin-bottom: 12px; }
+.idset, .sortset { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--text-2); }
+.sortset select { padding: 8px 36px 8px 14px; font-size: 14px; border-radius: 999px; }
+.qmark {
+  width: 28px; height: 28px; border-radius: 50%; border: 0; cursor: pointer; font-weight: 900; font-size: 14px;
+  background: var(--panel); color: var(--accent); box-shadow: 2px 2px 6px var(--shadow-dark);
+}
+.idhelp { margin: 0 0 14px; padding: 14px 16px; border-radius: 14px; background: var(--panel); color: var(--text-2); font-size: 14px; line-height: 1.7; }
+.idhelp b { color: var(--text); }
+.fav {
+  border: 0; background: none; cursor: pointer; font-size: 20px; line-height: 1; padding: 0 6px 0 0;
+  color: var(--text-3); vertical-align: -2px;
+}
+.fav.on { color: var(--warn); }
+.fav:hover { color: var(--warn); }
+.cd { display: block; font-size: 13px; margin-top: 4px; color: var(--text-3); white-space: nowrap; }
+.cd.urgent { color: var(--danger); font-weight: 700; }
+.cd.near { color: var(--warn); }
+.ph { display: block; color: var(--text-3); }
+.tbl .c-fee { white-space: nowrap; }
+.stat .lbl .linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--danger); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.jobline { display: grid; gap: 6px; }
+.jobline div { padding: 8px 12px; border-radius: 10px; background: var(--well); }
+.jobline b { color: var(--text); }
+.bar-row.jobs { grid-template-columns: minmax(0, 1fr) auto 4.6em; row-gap: 6px; }
+.bar-row.jobs .bl { grid-column: 1; grid-row: 1; }
+.bar-row.jobs .bn { grid-column: 2; grid-row: 1; }
+.bar-row.jobs .jtag { grid-column: 3; grid-row: 1; }
+.bar-row.jobs .bt { grid-column: 1 / -1; grid-row: 2; height: 7px; }
+.bar-row.jobs .bt i { background: var(--c2); }
+.jtag { font-size: 12px; font-weight: 700; padding: 3px 0; border-radius: 999px; text-align: center; white-space: nowrap; }
+.jtag.hot { color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
+.jtag.mid { color: var(--text-2); box-shadow: inset 0 0 0 1px var(--text-3); }
+.jtag.cold { color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+
+.foot { margin-top: 8px; text-align: center; font-size: 13px; color: var(--text-3); }
+.foot a { color: var(--text-2); }
+
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px);
+  padding: 12px 22px; border-radius: 999px;
+  background: var(--well); color: var(--text);
+  box-shadow: 6px 6px 18px var(--shadow-dark);
+  opacity: 0; pointer-events: none; transition: .25s; z-index: 50; font-weight: 700;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.loading { padding: 80px 20px; text-align: center; color: var(--text-2); }
+
+/* ========== 響應式 ========== */
+@media (max-width: 1280px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid, .grid.even { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 960px) {
+  .app { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 12px; }
+  .side {
+    position: sticky; top: 0; z-index: 20;
+    height: auto; padding: 10px 12px; border-radius: 0 0 24px 24px;
+    flex-direction: row; align-items: center; gap: 10px;
+    margin: -12px -12px 0;
+  }
+  .brand { border: 0; padding: 0 6px 0 4px; margin: 0; text-align: left; flex: none; }
+  .brand h1 { font-size: 22px; letter-spacing: 0; }
+  .brand p { display: none; }
+  .nav { display: flex; overflow-x: auto; gap: 4px; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav li { flex: none; }
+  .nav a, .nav button, .nav summary { padding: 8px 12px; font-size: 14px; gap: 6px; margin: 0; white-space: nowrap; border-radius: 14px; }
+  .nav svg { width: 18px; height: 18px; }
+  .nav .badge { min-width: 24px; height: 22px; font-size: 12px; padding: 0 6px; }
+  .nav-sep, .nav .hide-m { display: none; }
+  .main { border-radius: 28px; padding: 22px 16px 32px; }
+  .topbar { gap: 14px; }
+  .topbar h2 { font-size: 28px; }
+  .pill { order: 3; flex-basis: 100%; min-width: 0; font-size: 14px; padding: 10px 10px 10px 16px; }
+  .pill .date { font-size: 12px; padding: 3px 10px; }
+  .top-actions { margin-left: auto; }
+  .round-btn { width: 48px; height: 48px; }
+  .round-btn svg { width: 20px; height: 20px; }
+  .intro { margin: 22px 0 18px; }
+  .intro h3 { font-size: 21px; }
+  .stats { gap: 14px; margin-bottom: 24px; }
+  .stat { border-radius: 24px; padding: 16px; gap: 12px; flex-direction: column; align-items: flex-start; }
+  .stat .ico { width: 52px; height: 52px; }
+  .stat .ico svg { width: 22px; height: 22px; }
+  .stat .val { font-size: 28px; }
+  .stat .val small { font-size: 14px; }
+  .stat .lbl { font-size: 13px; }
+  .grid { gap: 20px; margin-bottom: 20px; }
+  .card { border-radius: 26px; padding: 18px 14px; scroll-margin-top: 76px; }
+  .card-head { padding: 0 6px 12px; }
+  .card-head h4 { font-size: 19px; }
+  .well { border-radius: 20px; padding: 16px; }
+  .fgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
+  .fld input, .fld select { padding: 11px 12px; font-size: 15px; border-radius: 14px; }
+  .sel select { padding-right: 32px; }
+  .sel::after { right: 14px; }
+  .rbar .hint { display: none; }
+  .rbar { justify-content: center; }
+  .rbar.bottom .hint { display: block; width: 100%; text-align: center; }
+
+  /* 表格改卡片 */
+  .tbl { min-width: 0; font-size: 14px; }
+  .tbl thead { display: none; }
+  .tbl, .tbl tbody { display: block; }
+  .tbl tr.row {
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 10px;
+    padding: 14px 4px; border-bottom: 1px solid var(--well-line);
+  }
+  .tbl tr.row td { display: block; padding: 0; border: 0; width: auto; }
+  .tbl tr.row .c-name { grid-column: 1 / -1; font-size: 16px; }
+  .tbl tr.row td[data-label]::before { content: attr(data-label) "："; color: var(--text-3); font-size: 13px; }
+  .tbl tr.row .c-status { grid-column: 2; grid-row: 2; align-self: start; }
+  .tbl tr.row .c-city { grid-column: 1; grid-row: 2; }
+  .tbl tr.row .c-addr, .tbl tr.row .c-plan, .tbl tr.row .c-date, .tbl tr.row .c-fee { grid-column: 1 / -1; }
+  .tbl tr.row .c-plan { white-space: normal; }
+  .tbl tr.row .sub { display: inline; margin-left: 6px; }
+  .tbl tr.detail { display: block; }
+  .tbl tr.detail td { display: block; padding: 4px 10px 18px; border-radius: 0 0 16px 16px; }
+  .tbl td.empty { display: block; }
+  .dgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bar-row { grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr) 3em; gap: 10px; padding: 8px 8px; font-size: 14px; }
+  .mchart { height: 260px; margin-left: 34px; }
+  .mcol .mv { font-size: 11px; }
+  .mx span { font-size: 11px; }
+  .seg button { padding: 6px 12px; font-size: 13px; }
+  .pivot { border-spacing: 3px; font-size: 13px; }
+  .pivot th { padding: 4px 2px; }
+  .pivot thead th { font-size: 12px; }
+  .pivot td { min-width: 38px; height: 34px; padding: 0 6px; border-radius: 8px; }
+  .rbar.tools { flex-direction: column; align-items: stretch; }
+  .idset { justify-content: space-between; }
+  .sortset { justify-content: space-between; }
+  .sortset .sel { flex: 1; }
+  .sortset select { width: 100%; }
+  .bar-row.jobs { grid-template-columns: minmax(0, 1fr) auto 4.4em; }
+  .tbl tr.row .c-name .fav { font-size: 22px; }
+  .tbl tr.row .c-fee { white-space: normal; }
+  .tbl tr.row .ph { display: inline; }
+  .tbl tr.row .ph::before { content: "・"; }
+  .idset > span { flex: 1; }
+  .idset .qmark { order: 1; }
+  .idset .seg { order: 2; flex: 1 1 100%; }
+  .idset .seg button { flex: 1; white-space: nowrap; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- 共用圖示 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9Z"/><circle cx="8" cy="8" r="1.5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A4.7 4.7 0 0 0 22 9.7C22 6 17.5 3 12 3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- ===== 側欄 ===== -->
+  <aside class="side raised" aria-label="主選單">
+    <div class="brand">
+      <h1>職訓課程</h1>
+      <p>查詢統計台・COURSE FINDER</p>
+    </div>
+    <ul class="nav" id="nav">
+      <li><a href="#sec-filter" data-sec="sec-filter"><svg><use href="#i-search"/></svg>查詢條件</a></li>
+      <li><a href="#sec-month" data-sec="sec-month"><svg><use href="#i-cal"/></svg>各月課程</a></li>
+      <li><a href="#sec-plan" data-sec="sec-plan"><svg><use href="#i-layers"/></svg>訓練計畫<span class="badge" id="nav-plan">–</span></a></li>
+      <li><a href="#sec-theme" data-sec="sec-theme"><svg><use href="#i-tag"/></svg>課程主題</a></li>
+      <li><a href="#sec-city" data-sec="sec-city"><svg><use href="#i-pin"/></svg>縣市分布</a></li>
+      <li><a href="#sec-result" data-sec="sec-result"><svg><use href="#i-list"/></svg>查詢結果<span class="badge" id="nav-result">–</span></a></li>
+      <li><button type="button" id="nav-fav"><svg><use href="#i-star"/></svg>我的收藏<span class="badge dark" id="nav-fav-n">0</span></button></li>
+      <li class="hide-m">
+        <details>
+          <summary><svg><use href="#i-ext"/></svg>官網查課程</summary>
+          <div class="sub">
+            <a href="https://ojt.wda.gov.tw/" target="_blank" rel="noopener">在職訓練網（產投・分署在職）</a>
+            <a href="https://its.taiwanjobs.gov.tw/" target="_blank" rel="noopener">台灣就業通（職前訓練）</a>
+          </div>
+        </details>
+      </li>
+      <li class="nav-sep" aria-hidden="true"></li>
+      <li><button type="button" id="nav-theme"><svg><use href="#i-palette"/></svg>切換配色</button></li>
+      <li><button type="button" id="nav-clear"><svg><use href="#i-x"/></svg>清除條件</button></li>
+    </ul>
+  </aside>
+
+  <!-- ===== 主區 ===== -->
+  <main class="main raised" id="main">
+    <div class="topbar">
+      <h2>職訓課程查詢</h2>
+      <div class="pill inset" role="status">
+        <span class="dot"></span>
+        <span id="pill-text">資料載入中…</span>
+        <span class="date num" id="pill-date"></span>
+      </div>
+      <div class="top-actions">
+        <button class="round-btn" id="btn-theme" type="button" title="切換配色" aria-label="切換配色"><svg><use href="#i-palette"/></svg></button>
+      </div>
+    </div>
+
+    <div class="intro">
+      <div>
+        <h3>查詢與統計</h3>
+        <p id="source-line">資料來源：勞動部開放資料</p>
+      </div>
+      <div class="intro-actions">
+        <button class="btn" type="button" id="btn-copy">複製結果（可貼 Excel）</button>
+        <button class="btn primary" type="button" id="btn-csv">下載 CSV</button>
+      </div>
+    </div>
+
+    <!-- 統計卡片 -->
+    <section class="stats" aria-label="統計摘要">
+      <div class="stat raised">
+        <div class="ico"><svg><use href="#i-book"/></svg></div>
+        <div><div class="val num"><span id="s-total">–</span><small>筆</small></div><div class="lbl" id="s-total-l">符合課程</div></div>
+      </div>
+      <div class="stat raised">
+        <div class="ico"><svg><use href="#i-check"/></svg></div>
+        <div><div class="val num"><span id="s-open">–</span><small>筆</small></div><div class="lbl" id="s-open-l">開放報名中</div></div>
+      </div>
+      <div class="stat raised">
+        <div class="ico"><svg><use href="#i-clock"/></svg></div>
+        <div><div class="val num"><span id="s-soon">–</span><small>筆</small></div><div class="lbl" id="s-soon-l">尚未開放報名</div></div>
+      </div>
+      <div class="stat raised">
+        <div class="ico"><svg><use href="#i-pin"/></svg></div>
+        <div><div class="val num"><span id="s-city">–</span><small>個</small></div><div class="lbl">上課縣市</div></div>
+      </div>
+    </section>
+
+    <!-- 查詢條件＋訓練計畫 -->
+    <div class="grid">
+      <section class="card raised" id="sec-filter">
+        <div class="card-head"><span class="bullet"></span><h4>查詢條件</h4><span class="badge dark" id="filter-count">0</span><span class="en">FILTER</span></div>
+        <div class="well inset">
+          <p class="hint accent">＋ 輸入關鍵字或選擇條件，下方統計與結果會即時更新</p>
+          <label class="fld">
+            <span>關鍵字（課程名稱／單位／地點／課程內容，空白分隔多詞）</span>
+            <input id="f-q" type="search" placeholder="例：Python、無人機、烘焙" autocomplete="off">
+          </label>
+          <div class="fgrid">
+            <label class="fld"><span>訓練計畫</span><div class="sel"><select id="f-plan"></select></div></label>
+            <label class="fld"><span>對象類別</span><div class="sel"><select id="f-target"></select></div></label>
+            <label class="fld"><span>上課縣市</span><div class="sel"><select id="f-city"></select></div></label>
+            <label class="fld"><span>課程主題</span><div class="sel"><select id="f-theme"></select></div></label>
+            <label class="fld"><span>報名狀態</span><div class="sel"><select id="f-status"></select></div></label>
+            <label class="fld"><span>上課時段</span><div class="sel"><select id="f-period"></select></div></label>
+            <label class="fld"><span>開課月份（起）</span><div class="sel"><select id="f-from"></select></div></label>
+            <label class="fld"><span>開課月份（迄）</span><div class="sel"><select id="f-to"></select></div></label>
+            <label class="fld"><span>自付費用</span><div class="sel"><select id="f-fee"></select></div></label>
+            <label class="fld"><span>快速篩選</span><div class="sel"><select id="f-quick"></select></div></label>
+          </div>
+          <div class="fbar">
+            <span id="f-summary">未設定條件</span>
+            <button class="btn small danger" id="f-clear" type="button">清除條件</button>
+          </div>
+        </div>
+      </section>
+      <section class="card raised" id="sec-plan">
+        <div class="card-head"><span class="bullet"></span><h4>訓練計畫別</h4><span class="en">PLAN</span></div>
+        <div class="well inset">
+          <p class="hint">點選長條可套用／取消篩選</p>
+          <div class="bars" id="ch-plan"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 各月＋主題 -->
+    <div class="grid">
+      <section class="card raised" id="sec-month">
+        <div class="card-head"><span class="bullet"></span><h4>各月課程數</h4><span class="en">MONTHLY</span></div>
+        <div class="well inset">
+          <div class="mhead">
+            <div class="legend" id="month-legend"></div>
+            <div class="seg" id="month-mode" role="group" aria-label="月份依據">
+              <button type="button" data-mode="start" class="on">開課月份</button>
+              <button type="button" data-mode="signup">開放報名月份</button>
+            </div>
+          </div>
+          <div class="mchart" id="ch-month"></div>
+          <p class="hint mnote" id="month-note"></p>
+        </div>
+      </section>
+      <section class="card raised" id="sec-theme">
+        <div class="card-head"><span class="bullet"></span><h4>課程主題</h4>
+          <div class="seg sm" id="theme-mode" role="group" aria-label="主題排行依據">
+            <button type="button" data-mode="course" class="on">課程數</button>
+            <button type="button" data-mode="jobs">就業前景</button>
+          </div>
+        </div>
+        <div class="well inset">
+          <p class="hint" id="theme-hint">依課程名稱關鍵字歸類，一門課可計入多個主題；點選可篩選</p>
+          <div class="bars scroll" id="ch-theme"></div>
+          <p class="hint mnote" id="theme-note"></p>
+        </div>
+      </section>
+    </div>
+
+    <!-- 縣市＋交叉表 -->
+    <div class="grid even">
+      <section class="card raised" id="sec-city">
+        <div class="card-head"><span class="bullet"></span><h4>上課縣市別</h4><span class="badge dark" id="city-count">–</span><span class="en">CITY</span></div>
+        <div class="well inset">
+          <p class="hint">依上課地點的縣市統計；點選可篩選</p>
+          <div class="bars scroll" id="ch-city"></div>
+        </div>
+      </section>
+      <section class="card raised" id="sec-pivot">
+        <div class="card-head"><span class="bullet"></span><h4>縣市 × 訓練計畫</h4><span class="en">PIVOT</span></div>
+        <div class="well inset">
+          <p class="hint">顏色愈深課程愈多；點格子同時篩選縣市與計畫，點標題只篩一項</p>
+          <div class="pivot-wrap"><table class="pivot" id="ch-pivot"></table></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 查詢結果 -->
+    <div class="grid full">
+      <section class="card raised" id="sec-result">
+        <div class="card-head"><span class="bullet"></span><h4>查詢結果</h4><span class="badge dark" id="result-count">–</span><span class="en">RESULTS</span></div>
+        <div class="well inset">
+          <div class="rbar tools">
+            <div class="idset">
+              <span>產投補助身分</span>
+              <div class="seg sm" id="id-mode" role="group" aria-label="產投補助身分">
+                <button type="button" data-id="general" class="on">一般在職 80%</button>
+                <button type="button" data-id="special">特定對象 100%</button>
+              </div>
+              <button type="button" class="qmark" id="id-help" aria-expanded="false" aria-controls="id-help-box" title="誰是特定對象？">?</button>
+            </div>
+            <label class="sortset"><span>排序</span>
+              <div class="sel"><select id="f-sort">
+                <option value="start:1">開課日期（近→遠）</option>
+                <option value="signup_end:1">報名截止（快→慢）</option>
+                <option value="fee:1">自付費用（低→高）</option>
+                <option value="perhour:1">每小時成本（低→高）</option>
+                <option value="hours:-1">時數（多→少）</option>
+                <option value="custom" hidden>自訂（點欄位標題）</option>
+              </select></div>
+            </label>
+          </div>
+          <div class="idhelp" id="id-help-box" hidden>
+            產業人才投資方案一般在職勞工補助訓練費 80%；<b>特定對象補助 100%</b>：中低收入戶、原住民、身心障礙者、中高齡者（45 歲以上）、高齡者（65 歲以上）、獨力負擔家計者、二度就業婦女、家庭暴力被害人、更生受保護人、因犯罪行為被害之受害人及其家屬等。三年內補助上限 10 萬元，須訓練出席達 2/3 且成績合格才撥補助（先付全額、結訓後請領）。請以官網公告為準。
+          </div>
+          <div class="rbar">
+            <p class="hint">點 ☆ 收藏；點課程名稱開官網；點欄位標題可排序；點該列看詳細內容</p>
+            <div class="pager" data-pager></div>
+          </div>
+          <div class="tbl-wrap">
+            <table class="tbl" id="tbl">
+              <thead>
+                <tr>
+                  <th data-sort="name">課程名稱</th>
+                  <th data-sort="city">縣市</th>
+                  <th>上課地點</th>
+                  <th data-sort="signup_start">開放報名</th>
+                  <th data-sort="start">開課日期</th>
+                  <th data-sort="hours">時數・費用</th>
+                  <th data-sort="plan">訓練計畫</th>
+                  <th data-sort="status">狀態</th>
+                </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+          <div class="rbar bottom">
+            <span class="hint" id="range-info"></span>
+            <div class="pager" data-pager></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <p class="foot" id="foot"></p>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data/courses.js"></script>
+<script>
+(() => {
+  "use strict";
+
+  // ---------- 小工具 ----------
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => (n ?? 0).toLocaleString("zh-TW");
+  const pad = (n) => String(n).padStart(2, "0");
+  const today = new Date();
+  const TODAY = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+  const slash = (iso) => (iso || "").replaceAll("-", "/");
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  };
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove("show"), 1800);
+  }
+
+  // ---------- 配色 ----------
+  const THEMES = [["navy", "夜空藍"], ["forest", "森林綠"], ["light", "晨光白"]];
+  function applyTheme(key) {
+    document.documentElement.dataset.theme = key;
+    store.set("cf-theme", key);
+  }
+  function nextTheme() {
+    const cur = document.documentElement.dataset.theme;
+    const i = THEMES.findIndex(([k]) => k === cur);
+    const [k, name] = THEMES[(i + 1) % THEMES.length];
+    applyTheme(k);
+    toast(`配色：${name}`);
+  }
+  const saved = store.get("cf-theme");
+  if (saved && THEMES.some(([k]) => k === saved)) applyTheme(saved);
+  $("btn-theme").addEventListener("click", nextTheme);
+  $("nav-theme").addEventListener("click", nextTheme);
+
+  // ---------- 資料 ----------
+  const RAW = window.COURSE_DATA;
+  if (!RAW || !Array.isArray(RAW.courses)) {
+    $("pill-text").textContent = "找不到課程資料（data/courses.js）";
+    return;
+  }
+
+  // 依「今天」重算報名狀態
+  function statusOf(c) {
+    if (c.start && c.start <= TODAY) return "已開訓";
+    if (c.signup_start && TODAY < c.signup_start) return "尚未開放報名";
+    if (c.signup_end && TODAY > c.signup_end) return "報名已截止";
+    if (c.signup_start) return "開放報名中";
+    return "未註明";
+  }
+  const ALL = RAW.courses.map((c) => ({
+    ...c,
+    status: statusOf(c),
+    hay: [c.name, c.unit, c.city, c.address, c.content, c.plan, (c.themes || []).join(" ")].join(" ").toLowerCase(),
+  }));
+  const UPCOMING = ALL.filter((c) => c.status !== "已開訓");
+  const JOBS = RAW.jobs || null;
+
+  // ---------- 身分、自付額、每小時成本、報名倒數 ----------
+  let idMode = store.get("cf-id") === "special" ? "special" : "general";
+  const dayDiff = (iso) => Math.round((new Date(iso + "T00:00:00") - new Date(TODAY + "T00:00:00")) / 86400000);
+  function enrich() {
+    ALL.forEach((c) => {
+      if (c.fee_self != null) c.self = c.fee_self;
+      else if (c.plan === "產業人才投資方案" && c.fee_total != null) c.self = idMode === "special" ? 0 : Math.round(c.fee_total * 0.2);
+      else c.self = c.fee_total ?? null;
+      c.perhour = c.self != null && c.hours ? c.self / c.hours : null;
+      c.daysLeft = c.status === "開放報名中" && c.signup_end ? dayDiff(c.signup_end) : null;
+      c.daysOpen = c.status === "尚未開放報名" && c.signup_start ? dayDiff(c.signup_start) : null;
+    });
+  }
+  enrich();
+
+  // ---------- 收藏（存在這台裝置） ----------
+  const favs = new Set((() => { try { return JSON.parse(store.get("cf-favs") || "[]"); } catch { return []; } })());
+  const saveFavs = () => store.set("cf-favs", JSON.stringify([...favs]));
+  const favCount = () => ALL.filter((c) => favs.has(c.id)).length;
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  const STATUS_CLASS = { "開放報名中": "s-open", "尚未開放報名": "s-soon", "報名已截止": "s-closed", "已開訓": "s-started", "未註明": "s-none" };
+  const STATUS_ORDER = { "開放報名中": 0, "尚未開放報名": 1, "報名已截止": 2, "已開訓": 3, "未註明": 4 };
+  const CITY_ORDER = ["基隆市", "臺北市", "新北市", "桃園市", "新竹市", "新竹縣", "苗栗縣", "臺中市", "彰化縣", "南投縣", "雲林縣",
+    "嘉義市", "嘉義縣", "臺南市", "高雄市", "屏東縣", "宜蘭縣", "花蓮縣", "臺東縣", "澎湖縣", "金門縣", "連江縣"];
+
+  // ---------- 查詢條件 ----------
+  const F = { q: "", plan: "", target: "", city: "", theme: "", status: "", period: "", from: "", to: "", fee: "", quick: "" };
+  const SEL_KEYS = ["plan", "target", "city", "theme", "status", "period", "from", "to", "fee", "quick"];
+  const DEFAULTS = { ...F };
+  const LABELS = { plan: "計畫", target: "對象", city: "縣市", theme: "主題", status: "狀態", period: "時段", from: "起月", to: "迄月", fee: "自付", quick: "快選" };
+
+  function opts(id, list, allText) {
+    $(id).innerHTML = `<option value="">${allText}</option>` +
+      list.map(([v, t]) => `<option value="${esc(v)}">${esc(t ?? v)}</option>`).join("");
+  }
+  function uniq(arr) { return [...new Set(arr.filter(Boolean))]; }
+  function countBy(arr) { const m = new Map(); arr.forEach((k) => m.set(k, (m.get(k) || 0) + 1)); return m; }
+
+  function buildFilterOptions() {
+    const plans = countBy(ALL.map((c) => c.plan));
+    opts("f-plan", [...plans.keys()].sort((a, b) => plans.get(b) - plans.get(a)).map((p) => [p]), "全部");
+    opts("f-target", [["在職", "在職（產投・分署在職）"], ["職前", "職前（待業者）"]], "全部");
+    const cities = uniq(ALL.map((c) => c.city));
+    cities.sort((a, b) => (CITY_ORDER.indexOf(a) + 99 * (CITY_ORDER.indexOf(a) < 0)) - (CITY_ORDER.indexOf(b) + 99 * (CITY_ORDER.indexOf(b) < 0)));
+    opts("f-city", cities.map((c) => [c]), "全部");
+    const themes = countBy(UPCOMING.flatMap((c) => c.themes || []));
+    const tlist = [...themes.keys()].filter((t) => t !== "其他").sort((a, b) => themes.get(b) - themes.get(a));
+    if (themes.has("其他")) tlist.push("其他");
+    opts("f-theme", tlist.map((t) => [t, `${t}（${themes.get(t)}）`]), "全部");
+    opts("f-status", [["開放報名中"], ["尚未開放報名"], ["報名已截止"], ["已開訓", "已開訓（上課中）"], ["all", "全部（含已開訓）"]], "尚未開訓");
+    opts("f-period", [["平日日間"], ["晚上", "晚上（含晚上及假日）"], ["假日", "假日（含晚上及假日）"], ["none", "未註明（產投多未提供）"]], "全部");
+    const months = uniq(ALL.map((c) => c.start.slice(0, 7))).sort();
+    const mo = months.map((m) => [m, m.replace("-", "/")]);
+    opts("f-from", mo, "不限");
+    opts("f-to", mo, "不限");
+    opts("f-fee", [["0", "免費（政府全額補助）"], ["1000", "1,000 元以下"], ["3000", "3,000 元以下"], ["5000", "5,000 元以下"], ["10000", "10,000 元以下"]], "不限");
+    opts("f-quick", [["soon", "7 天內截止報名"], ["fav", "我的收藏"], ["evening", "上班族（晚上／假日）"]], "無");
+  }
+
+  // skip：計算某張圖時略過它自己的條件，才看得到其他選項（例：縣市圖略過縣市條件）
+  function matchExcept(c, ...skip) {
+    const sk = new Set(skip);
+    if (!sk.has("status")) {
+      if (F.status === "") { if (c.status === "已開訓") return false; }
+      else if (F.status !== "all" && c.status !== F.status) return false;
+    }
+    if (!sk.has("plan") && F.plan && c.plan !== F.plan) return false;
+    if (!sk.has("target") && F.target && c.target !== F.target) return false;
+    if (!sk.has("city") && F.city && c.city !== F.city) return false;
+    if (!sk.has("theme") && F.theme && !(c.themes || []).includes(F.theme)) return false;
+    if (!sk.has("period") && F.period) {
+      if (F.period === "none" ? c.period : !(c.period || "").includes(F.period === "平日日間" ? "平日" : F.period)) return false;
+    }
+    if (!sk.has("month")) {
+      const m = c.start.slice(0, 7);
+      if (F.from && m < F.from) return false;
+      if (F.to && m > F.to) return false;
+    }
+    if (!sk.has("fee") && F.fee !== "" && !(c.self != null && c.self <= Number(F.fee))) return false;
+    if (F.quick === "soon" && !(c.daysLeft != null && c.daysLeft <= 7)) return false;
+    if (F.quick === "fav" && !favs.has(c.id)) return false;
+    if (F.quick === "evening" && !/晚上|假日/.test(c.period || "")) return false;
+    if (F.q && !termTests().every((t) => t(c.hay))) return false;
+    return true;
+  }
+
+  // 關鍵字：英數字詞要整字比對（AI 不會配到 email），中文用包含
+  let _tq = null, _tt = [];
+  function termTests() {
+    if (_tq === F.q) return _tt;
+    _tq = F.q;
+    _tt = F.q.toLowerCase().split(/[\s,，、]+/).filter(Boolean).map((t) => {
+      if (/^[a-z0-9+#.]+$/.test(t)) {
+        const rx = new RegExp("(^|[^a-z])" + t.replace(/[.+#]/g, "\\$&") + "(?![a-z])");
+        return (h) => rx.test(h);
+      }
+      return (h) => h.includes(t);
+    });
+    return _tt;
+  }
+
+  function activeCount() {
+    return Object.keys(F).filter((k) => F[k] !== DEFAULTS[k]).length;
+  }
+
+  function syncInputs() {
+    $("f-q").value = F.q;
+    SEL_KEYS.forEach((k) => {
+      const el = $("f-" + k);
+      el.value = F[k];
+      if (el.value !== F[k]) { F[k] = ""; el.value = ""; } // 網址帶了不存在的值
+      el.classList.toggle("on", !!F[k]);
+    });
+  }
+
+  // 條件寫進網址，可以分享或加書籤
+  function writeURL() {
+    const p = new URLSearchParams();
+    Object.keys(F).forEach((k) => { if (F[k]) p.set(k, F[k]); });
+    if (sortKey !== "start" || sortDir !== 1) { p.set("sort", sortKey); p.set("dir", sortDir); }
+    const qs = p.toString();
+    try { history.replaceState(null, "", qs ? "?" + qs : location.pathname); } catch {}
+  }
+  function readURL() {
+    const p = new URLSearchParams(location.search);
+    Object.keys(F).forEach((k) => { if (p.has(k)) F[k] = p.get(k); });
+    if (p.has("sort")) sortKey = p.get("sort");
+    if (p.has("dir")) sortDir = Number(p.get("dir")) === -1 ? -1 : 1;
+  }
+
+  function bindFilters() {
+    let t;
+    $("f-q").addEventListener("input", (e) => {
+      clearTimeout(t);
+      t = setTimeout(() => { F.q = e.target.value.trim(); page = 1; update(); }, 200);
+    });
+    SEL_KEYS.forEach((k) => {
+      $("f-" + k).addEventListener("change", (e) => {
+        F[k] = e.target.value;
+        e.target.classList.toggle("on", !!F[k]);
+        page = 1;
+        update();
+      });
+    });
+    const clear = () => {
+      Object.assign(F, DEFAULTS);
+      page = 1;
+      syncInputs();
+      update();
+      toast("已清除查詢條件");
+    };
+    $("f-clear").addEventListener("click", clear);
+    $("nav-clear").addEventListener("click", clear);
+  }
+
+  // ---------- 統計卡片 ----------
+  function renderStats(list) {
+    const count = (s) => list.filter((c) => c.status === s).length;
+    const cities = new Set(list.map((c) => c.city).filter(Boolean));
+    const closed = count("報名已截止");
+    const started = F.status === "" ? ALL.filter((c) => c.status === "已開訓" && matchExcept(c, "status")).length : 0;
+    const scope = { "": "尚未開訓課程", all: "全部課程（含已開訓）" }[F.status] || F.status;
+    $("s-total").textContent = fmt(list.length);
+    $("s-total-l").innerHTML = `<span>${activeCount() ? "符合條件・" : ""}${esc(scope)}</span>` +
+      (started ? `<span>另有已開訓 <b class="num">${fmt(started)}</b></span>` : "");
+    $("s-open").textContent = fmt(count("開放報名中"));
+    const soon = list.filter((c) => c.daysLeft != null && c.daysLeft <= 7).length;
+    $("s-open-l").innerHTML = `<span>開放報名中</span>` +
+      (soon && F.quick !== "soon" ? `<span><button type="button" class="linkish" data-quick="soon">7 天內截止 ${fmt(soon)} 筆</button></span>` : "");
+    $("s-soon").textContent = fmt(count("尚未開放報名"));
+    $("s-soon-l").innerHTML = `<span>尚未開放報名</span>` + (closed ? `<span>已截止 <b class="num">${fmt(closed)}</b></span>` : "");
+    $("s-city").textContent = fmt(cities.size);
+
+    $("pill-text").textContent = `符合 ${fmt(list.length)} 筆・開放報名中 ${fmt(count("開放報名中"))} 筆`;
+    $("pill-date").textContent = slash(TODAY);
+    $("nav-result").textContent = fmt(list.length);
+    $("result-count").textContent = fmt(list.length);
+    $("nav-plan").textContent = new Set(list.map((c) => c.plan)).size;
+    $("city-count").textContent = cities.size;
+
+    const n = activeCount();
+    $("filter-count").textContent = n;
+    const parts = Object.keys(F).filter((k) => F[k] !== DEFAULTS[k]).map((k) => {
+      if (k === "q") return `關鍵字「${esc(F.q)}」`;
+      const el = $("f-" + k);
+      return `${LABELS[k]}：${esc(el.options[el.selectedIndex]?.text || F[k])}`;
+    });
+    $("f-summary").innerHTML = n
+      ? `已設定 ${n} 個條件（${parts.join("、")}）・符合 <b class="num">${fmt(list.length)}</b> 筆`
+      : `未設定條件・顯示全部 <b class="num">${fmt(list.length)}</b> 筆`;
+  }
+
+  // ---------- 結果表格 ----------
+  const PAGE_SIZE = 25;
+  let page = 1, sortKey = "start", sortDir = 1, openId = null, CUR = [];
+
+  const BIG = 1e12;
+  function sortList(list) {
+    const k = sortKey, d = sortDir;
+    const val = (c) => k === "status" ? STATUS_ORDER[c.status] ?? 9
+      : k === "hours" ? (c.hours || 0)
+      : k === "fee" ? (c.self ?? BIG)
+      : k === "perhour" ? (c.perhour ?? BIG)
+      : k === "signup_end" ? (c.status === "開放報名中" ? c.signup_end : c.status === "尚未開放報名" ? "8" + c.signup_end : "9")
+      : k === "city" ? (CITY_ORDER.indexOf(c.city) + 1 || 99)
+      : (c[k] || "");
+    return [...list].sort((a, b) => {
+      const x = val(a), y = val(b);
+      if (x < y) return -d;
+      if (x > y) return d;
+      return (a.start < b.start ? -1 : a.start > b.start ? 1 : a.name.localeCompare(b.name, "zh-Hant"));
+    });
+  }
+
+  function feeText(c) {
+    if (c.self == null) return "";
+    const est = c.fee_self == null && c.plan === "產業人才投資方案";
+    const main = c.self === 0 ? "免費" : `自付${est ? "約" : ""} $${fmt(c.self)}`;
+    const ph = c.perhour != null && c.self > 0 ? `<span class="ph">每小時 $${fmt(Math.round(c.perhour))}</span>` : "";
+    return main + ph;
+  }
+  function countdown(c) {
+    if (c.daysLeft != null) {
+      const d = c.daysLeft;
+      const cls = d <= 7 ? "urgent" : d <= 14 ? "near" : "";
+      return `<span class="cd ${cls}">${c.signup_est ? "約" : ""}${d <= 0 ? "今天截止" : `剩 ${d} 天截止`}</span>`;
+    }
+    if (c.daysOpen != null) return `<span class="cd">${c.signup_est ? "約 " : ""}${c.daysOpen} 天後開放</span>`;
+    return "";
+  }
+  function signupCell(c) {
+    if (!c.signup_start) return `<span class="sub">未提供</span>`;
+    const est = c.signup_est ? `<span class="est" title="產投資料未提供報名期間，依「開訓前約 30 天開放」推估">約</span>` : "";
+    return `${est}${slash(c.signup_start)}` + (c.signup_end ? `<span class="sub">～${slash(c.signup_end).slice(5)} 截止</span>` : "");
+  }
+
+  function rowHTML(c) {
+    const loc = c.address || c.unit;
+    const name = c.url
+      ? `<a href="${esc(c.url)}" target="_blank" rel="noopener" data-link>${esc(c.name)} ↗</a>`
+      : `<b>${esc(c.name)}</b>`;
+    return `<tr class="row${openId === c.id ? " open" : ""}" data-id="${esc(c.id)}">
+      <td class="c-name"><button type="button" class="fav${favs.has(c.id) ? " on" : ""}" data-fav="${esc(c.id)}" aria-pressed="${favs.has(c.id)}" aria-label="${favs.has(c.id) ? "取消收藏" : "收藏"}">${favs.has(c.id) ? "★" : "☆"}</button>${name}${c.address ? `<span class="sub">${esc(c.unit)}</span>` : ""}</td>
+      <td class="c-city">${esc(c.city)}</td>
+      <td class="c-addr" data-label="地點">${esc(loc)}</td>
+      <td class="c-date" data-label="報名">${signupCell(c)}</td>
+      <td class="c-date" data-label="開課">${slash(c.start)}${c.period ? `<span class="sub">${esc(c.period)}</span>` : ""}</td>
+      <td class="c-fee" data-label="時數・費用">${c.hours ? fmt(c.hours) + " 小時" : ""}<span class="sub">${feeText(c)}</span></td>
+      <td class="c-plan" data-label="計畫">${esc(c.plan)}<span class="sub">${esc(c.target)}</span></td>
+      <td class="c-status"><span class="tag ${STATUS_CLASS[c.status] || ""}">${esc(c.status)}</span>${countdown(c)}</td>
+    </tr>` + (openId === c.id ? detailHTML(c) : "");
+  }
+
+  function jobLines(c) {
+    if (!JOBS) return "";
+    const rows = (c.themes || []).filter((t) => t !== "其他").map((t) => {
+      const j = JOBS.themes[t];
+      if (!j) return `<div><b>${esc(t)}</b>：目前沒有對應職缺</div>`;
+      return `<div><b>${esc(t)}</b>：職缺 ${fmt(j.jobs)} 筆・需求 ${fmt(j.persons)} 人` +
+        (j.salary ? `・月薪中位數 $${fmt(j.salary)} 起` : "") +
+        (j.top.length ? `<br><span class="sub">常見職務：${j.top.map(esc).join("、")}</span>` : "") + `</div>`;
+    });
+    return rows.length ? `<div class="jobline">${rows.join("")}</div>` : "";
+  }
+
+  function detailHTML(c) {
+    const fee = [];
+    if (c.fee_self != null) fee.push(`學員自付 $${fmt(c.fee_self)}`);
+    if (c.fee_gov != null) fee.push(`政府負擔 $${fmt(c.fee_gov)}`);
+    if (c.fee_total != null) fee.push(`總費用 $${fmt(c.fee_total)}`);
+    if (c.plan === "產業人才投資方案" && c.fee_total != null) {
+      const sub80 = Math.round(c.fee_total * 0.8);
+      fee.push(`一般在職補助 80% → 自付 $${fmt(c.fee_total - sub80)}（補助 $${fmt(sub80)}，占 3 年 10 萬額度 ${(sub80 / 1000).toFixed(1)}%）`);
+      fee.push("特定對象補助 100% → 自付 $0");
+      fee.push("先繳全額、結訓合格後請領補助");
+    }
+    if (c.perhour != null && c.self > 0) fee.push(`每小時成本 $${fmt(Math.round(c.perhour))}`);
+    const item = (k, v, cls = "") => v ? `<div class="${cls}"><dt>${k}</dt><dd>${v}</dd></div>` : "";
+    return `<tr class="detail"><td colspan="8"><dl class="dgrid">
+      ${item("訓練單位", esc(c.unit))}
+      ${item("上課地址", esc(c.address || c.city))}
+      ${item("上課時段", esc(c.period || "未提供"))}
+      ${item("訓練時數", c.hours ? fmt(c.hours) + " 小時" : "")}
+      ${item("報名期間", c.signup_start ? (c.signup_est ? "約 " : "") + slash(c.signup_start) + " ～ " + slash(c.signup_end) + (c.signup_est ? "（推估）" : "") : "未提供")}
+      ${item("訓練期間", slash(c.start) + " ～ " + slash(c.end))}
+      ${item("甄試日期", slash(c.exam))}
+      ${item("招生名額", c.seats ? fmt(c.seats) + " 人" : "")}
+      ${item("費用試算", fee.join("<br>"), "wide")}
+      ${item("就業前景（台灣就業通職缺）", jobLines(c), "wide")}
+      ${item("聯絡電話", esc(c.contact))}
+      ${item("課程主題", `<span class="chips">${(c.themes || []).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</span>`)}
+      ${item("課程內容", esc(c.content), "wide content")}
+      ${c.url ? `<div class="wide"><a class="btn small primary dlink" href="${esc(c.url)}" target="_blank" rel="noopener">到官網看完整課程與報名 ↗</a></div>` : ""}
+    </dl></td></tr>`;
+  }
+
+  function renderTable() {
+    const pages = Math.max(1, Math.ceil(CUR.length / PAGE_SIZE));
+    page = Math.min(Math.max(1, page), pages);
+    const from = (page - 1) * PAGE_SIZE;
+    const slice = CUR.slice(from, from + PAGE_SIZE);
+    $("tbody").innerHTML = slice.length
+      ? slice.map(rowHTML).join("")
+      : `<tr><td class="empty" colspan="8">沒有符合條件的課程，試試放寬條件或<a href="#" data-clear>清除條件</a></td></tr>`;
+    document.querySelectorAll("[data-pager]").forEach((el) => {
+      el.innerHTML = `<button type="button" data-pg="-1" ${page <= 1 ? "disabled" : ""}>上一頁</button>
+        <span class="num">${page} / ${pages}</span>
+        <button type="button" data-pg="1" ${page >= pages ? "disabled" : ""}>下一頁</button>`;
+    });
+    $("range-info").textContent = CUR.length
+      ? `第 ${fmt(from + 1)}–${fmt(from + slice.length)} 筆，共 ${fmt(CUR.length)} 筆`
+      : "";
+    document.querySelectorAll("#tbl th[data-sort]").forEach((th) => {
+      th.querySelector(".arr")?.remove();
+      if (th.dataset.sort === sortKey) th.insertAdjacentHTML("beforeend", `<span class="arr">${sortDir === 1 ? "▲" : "▼"}</span>`);
+    });
+  }
+
+  function syncId() {
+    $("id-mode").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.id === idMode));
+  }
+
+  function syncSort() {
+    const v = `${sortKey}:${sortDir}`;
+    const sel = $("f-sort");
+    sel.value = [...sel.options].some((o) => o.value === v) ? v : "custom";
+  }
+
+  function bindTable() {
+    $("f-sort").addEventListener("change", (e) => {
+      if (e.target.value === "custom") return;
+      const [k, d] = e.target.value.split(":");
+      sortKey = k; sortDir = Number(d);
+      page = 1;
+      update(false);
+    });
+    $("id-mode").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-id]");
+      if (!b || b.dataset.id === idMode) return;
+      idMode = b.dataset.id;
+      store.set("cf-id", idMode);
+      syncId();
+      enrich();
+      update(false);
+      toast(idMode === "special" ? "產投改以特定對象（補助 100%）試算" : "產投改以一般在職（補助 80%）試算");
+    });
+    $("id-help").addEventListener("click", () => {
+      const box = $("id-help-box");
+      box.hidden = !box.hidden;
+      $("id-help").setAttribute("aria-expanded", String(!box.hidden));
+    });
+    document.querySelectorAll("#tbl th[data-sort]").forEach((th) => {
+      th.addEventListener("click", () => {
+        const k = th.dataset.sort;
+        if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = 1; }
+        page = 1;
+        syncSort();
+        update(false);
+      });
+    });
+    $("tbody").addEventListener("click", (e) => {
+      if (e.target.closest("[data-link]") || e.target.closest(".dlink")) return;
+      const fb = e.target.closest("[data-fav]");
+      if (fb) {
+        const id = fb.dataset.fav;
+        if (favs.has(id)) { favs.delete(id); toast("已取消收藏"); } else { favs.add(id); toast("已加入收藏（存在這台裝置）"); }
+        saveFavs();
+        $("nav-fav-n").textContent = favCount();
+        if (F.quick === "fav") update(false); else renderTable();
+        return;
+      }
+      if (e.target.closest("[data-clear]")) { e.preventDefault(); $("f-clear").click(); return; }
+      const tr = e.target.closest("tr.row");
+      if (!tr) return;
+      openId = openId === tr.dataset.id ? null : tr.dataset.id;
+      renderTable();
+    });
+    document.querySelectorAll("[data-pager]").forEach((el) => el.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-pg]");
+      if (!b || b.disabled) return;
+      page += Number(b.dataset.pg);
+      openId = null;
+      renderTable();
+      $("sec-result").scrollIntoView({ behavior: "smooth", block: "start" });
+    }));
+  }
+
+  // ---------- 複製／下載 ----------
+  const EXPORT_COLS = [
+    ["課程名稱", (c) => c.name], ["訓練計畫", (c) => c.plan], ["對象", (c) => c.target], ["訓練單位", (c) => c.unit],
+    ["縣市", (c) => c.city], ["地址", (c) => c.address], ["報名開始", (c) => slash(c.signup_start)], ["報名截止", (c) => slash(c.signup_end)],
+    ["報名日期推估", (c) => c.signup_est ? "是" : ""], ["開訓日期", (c) => slash(c.start)], ["結訓日期", (c) => slash(c.end)],
+    ["甄試日期", (c) => slash(c.exam)], ["時數", (c) => c.hours ?? ""], ["學員自付", (c) => c.fee_self ?? ""],
+    ["政府負擔", (c) => c.fee_gov ?? ""], ["總費用", (c) => c.fee_total ?? ""],
+    ["試算自付（依身分）", (c) => c.self ?? ""], ["每小時成本", (c) => c.perhour != null ? Math.round(c.perhour) : ""], ["上課時段", (c) => c.period],
+    ["報名狀態", (c) => c.status], ["課程主題", (c) => (c.themes || []).join("、")], ["官網連結", (c) => c.url], ["聯絡電話", (c) => c.contact],
+  ];
+  function table2d() { return [EXPORT_COLS.map(([h]) => h), ...CUR.map((c) => EXPORT_COLS.map(([, f]) => String(f(c) ?? "")))]; }
+
+  async function copyResult() {
+    if (!CUR.length) return toast("沒有可複製的資料");
+    const tsv = table2d().map((r) => r.map((v) => v.replace(/[\t\r\n]+/g, " ")).join("\t")).join("\n");
+    try {
+      await navigator.clipboard.writeText(tsv);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = tsv; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch {}
+      ta.remove();
+    }
+    toast(`已複製 ${fmt(CUR.length)} 筆，可直接貼到 Excel`);
+  }
+  function downloadCSV() {
+    if (!CUR.length) return toast("沒有可下載的資料");
+    const csv = table2d().map((r) => r.map((v) => /[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v).join(",")).join("\r\n");
+    const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `職訓課程_${TODAY.replaceAll("-", "")}_${CUR.length}筆.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast(`已下載 ${fmt(CUR.length)} 筆`);
+  }
+  $("btn-copy").addEventListener("click", copyResult);
+  $("btn-csv").addEventListener("click", downloadCSV);
+
+  // ---------- 資料來源說明 ----------
+  function renderSource() {
+    const starts = UPCOMING.map((c) => c.start).sort();
+    const parts = RAW.sources
+      .map((s) => `<a href="${s.dataset}" target="_blank" rel="noopener">${s.name}</a>`)
+      .join("、");
+    $("source-line").innerHTML =
+      `資料來源：勞動部開放資料（${parts}），共 ${fmt(ALL.length)} 筆；` +
+      `尚未開訓 ${fmt(UPCOMING.length)} 筆，開課日期 ${slash(starts[0])} ～ ${slash(starts[starts.length - 1])}。`;
+    $("foot").innerHTML =
+      `資料更新：${RAW.updated}・每月自動重抓・產投課程報名期間為「開訓前 30 天」推估，請以官網為準`;
+  }
+
+  // ---------- 側欄：捲動時亮起目前區塊 ----------
+  function setupNavSpy() {
+    const links = [...document.querySelectorAll("#nav a[data-sec]")];
+    const map = new Map(links.map((a) => [a.dataset.sec, a]));
+    const secs = [...map.keys()].map((id) => $(id)).filter(Boolean);
+    let ticking = false;
+    const spy = () => {
+      ticking = false;
+      const line = window.innerHeight * 0.35;
+      // 取「頂端已經過 35% 線」的區塊中最下面那個；同一排並列的取左邊
+      let best = secs[0], bestTop = -Infinity;
+      secs.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const top = Math.round(r.top);
+        if (top <= line && (top > bestTop + 4 || (Math.abs(top - bestTop) <= 4 && r.left < best.getBoundingClientRect().left))) {
+          best = el; bestTop = top;
+        }
+      });
+      links.forEach((a) => a.classList.toggle("active", a.dataset.sec === best.id));
+    };
+    window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, { passive: true });
+    window.addEventListener("resize", spy);
+    spy();
+  }
+
+  // ---------- 圖表 ----------
+  const PLAN_ORDER = ["產業人才投資方案", "分署自辦在職訓練", "職前訓練"];
+  const PLAN_SHORT = { "產業人才投資方案": "產投", "分署自辦在職訓練": "分署在職", "職前訓練": "職前" };
+  const PLAN_COLOR = { "產業人才投資方案": "var(--c1)", "分署自辦在職訓練": "var(--c2)", "職前訓練": "var(--c3)" };
+  let monthMode = "start";
+
+  function setFilter(patch) {
+    Object.assign(F, patch);
+    page = 1;
+    syncInputs();
+    update();
+  }
+  const toggle = (k, v) => setFilter({ [k]: F[k] === v ? "" : v });
+
+  function barsHTML(entries, key, max) {
+    if (!entries.length) return `<div class="none">沒有資料</div>`;
+    max = max || Math.max(...entries.map(([, n]) => n), 1);
+    const cur = F[key];
+    return entries.map(([v, n, label, color]) => `
+      <button type="button" class="bar-row${cur === v ? " on" : cur ? " dim" : ""}" data-k="${key}" data-v="${esc(v)}"
+        aria-pressed="${cur === v}" title="${esc(label || v)}：${fmt(n)} 筆">
+        <span class="bl">${esc(label || v)}</span>
+        <span class="bt"><i style="width:${(n / max * 100).toFixed(1)}%${color ? `;background:${color}` : ""}"></i></span>
+        <span class="bn num">${fmt(n)}</span>
+      </button>`).join("");
+  }
+
+  function renderPlanChart() {
+    const m = countBy(ALL.filter((c) => matchExcept(c, "plan")).map((c) => c.plan));
+    const entries = PLAN_ORDER.filter((p) => m.has(p)).map((p) => [p, m.get(p), p, PLAN_COLOR[p]]);
+    // 當前選了某計畫但它在其他條件下是 0 筆，也要顯示才能取消
+    if (F.plan && !m.has(F.plan)) entries.push([F.plan, 0, F.plan]);
+    entries.sort((a, b) => b[1] - a[1]);
+    $("ch-plan").innerHTML = barsHTML(entries, "plan");
+  }
+
+  let themeMode = "course";
+  function renderThemeChart() {
+    const m = countBy(ALL.filter((c) => matchExcept(c, "theme")).flatMap((c) => c.themes || []));
+    if (themeMode === "course" || !JOBS) {
+      let entries = [...m.entries()].sort((a, b) => (a[0] === "其他") - (b[0] === "其他") || b[1] - a[1]);
+      if (F.theme && !m.has(F.theme)) entries.unshift([F.theme, 0]);
+      $("ch-theme").innerHTML = barsHTML(entries, "theme");
+      $("theme-hint").textContent = "依課程名稱關鍵字歸類，一門課可計入多個主題；點選可篩選";
+      $("theme-note").textContent = "";
+      return;
+    }
+    // 就業前景：依職缺數排行，旁邊標出「職缺 ÷ 課程」的熱度
+    const names = [...new Set([...m.keys(), ...Object.keys(JOBS.themes)])].filter((t) => t !== "其他");
+    const rows = names.map((t) => {
+      const j = JOBS.themes[t] || { jobs: 0, persons: 0, salary: null, top: [] };
+      return { t, jobs: j.jobs, courses: m.get(t) || 0, j };
+    }).sort((a, b) => b.jobs - a.jobs || b.courses - a.courses);
+    const max = Math.max(...rows.map((r) => r.jobs), 1);
+    const cur = F.theme;
+    $("ch-theme").innerHTML = rows.map((r) => {
+      const ratio = r.courses ? r.jobs / r.courses : (r.jobs ? Infinity : 0);
+      const [cls, txt] = ratio >= 3 ? ["hot", "職缺多"] : ratio >= 0.8 ? ["mid", "普通"] : ["cold", "課多"];
+      const tip = `${r.t}：職缺 ${fmt(r.jobs)} 筆・需求 ${fmt(r.j.persons)} 人` + (r.j.salary ? `・月薪中位數 $${fmt(r.j.salary)} 起` : "") +
+        `・課程 ${fmt(r.courses)} 門` + (r.j.top.length ? `｜常見：${r.j.top.join("、")}` : "");
+      return `<button type="button" class="bar-row jobs${cur === r.t ? " on" : cur ? " dim" : ""}" data-k="theme" data-v="${esc(r.t)}" title="${esc(tip)}">
+        <span class="bl">${esc(r.t)}</span>
+        <span class="bt"><i style="width:${(r.jobs / max * 100).toFixed(1)}%"></i></span>
+        <span class="bn num">${fmt(r.jobs)}</span>
+        <span class="jtag ${cls}">${txt}</span>
+      </button>`;
+    }).join("");
+    $("theme-hint").textContent = "長條＝相關職缺數；標籤看「職缺 ÷ 目前課程數」：≥3 職缺多、<0.8 課多於職缺。滑過看月薪與常見職務";
+    $("theme-note").textContent = `職缺來源：${JOBS.source}刊登中 ${fmt(JOBS.total)} 筆（公立就業服務站，偏服務業），依職缺名稱對照主題，僅供參考`;
+  }
+
+  function renderCityChart() {
+    const m = countBy(ALL.filter((c) => matchExcept(c, "city")).map((c) => c.city).filter(Boolean));
+    let entries = [...m.entries()].sort((a, b) => b[1] - a[1]);
+    if (F.city && !m.has(F.city)) entries.unshift([F.city, 0]);
+    $("ch-city").innerHTML = barsHTML(entries, "city");
+  }
+
+  function niceMax(v) {
+    if (v <= 4) return 4;
+    const raw = v / 4, mag = 10 ** Math.floor(Math.log10(raw));
+    const step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((k) => k >= raw);
+    return step * 4;
+  }
+  function monthsBetween(a, b) {
+    const out = [];
+    let [y, m] = a.split("-").map(Number);
+    const [y2, m2] = b.split("-").map(Number);
+    while (y < y2 || (y === y2 && m <= m2)) { out.push(`${y}-${pad(m)}`); m++; if (m > 12) { m = 1; y++; } }
+    return out;
+  }
+
+  function renderMonthChart() {
+    const byStart = monthMode === "start";
+    const list = ALL.filter((c) => matchExcept(c, "month"));
+    const keyOf = (c) => (byStart ? c.start : c.signup_start || "").slice(0, 7);
+    const data = new Map();
+    list.forEach((c) => {
+      const k = keyOf(c);
+      if (!k) return;
+      if (!data.has(k)) data.set(k, {});
+      const d = data.get(k);
+      d[c.plan] = (d[c.plan] || 0) + 1;
+    });
+    const keys = [...data.keys()].sort();
+    $("month-legend").innerHTML = PLAN_ORDER.map((p) => `<span><i style="background:${PLAN_COLOR[p]}"></i>${PLAN_SHORT[p]}</span>`).join("");
+    const noSignup = byStart ? 0 : list.filter((c) => !c.signup_start).length;
+    $("month-note").textContent = byStart
+      ? "點長條可篩選該開課月份，再點一次取消"
+      : `產投的報名月份為推估（開訓前 30 天）${noSignup ? `；${fmt(noSignup)} 筆未提供報名日期不計入` : ""}`;
+    if (!keys.length) { $("ch-month").innerHTML = `<div class="bars"><div class="none">沒有資料</div></div>`; return; }
+
+    const months = monthsBetween(keys[0], keys[keys.length - 1]);
+    const tot = (m) => Object.values(data.get(m) || {}).reduce((a, b) => a + b, 0);
+    const top = niceMax(Math.max(...months.map(tot)));
+    const selActive = byStart && (F.from || F.to);
+    const inSel = (m) => (!F.from || m >= F.from) && (!F.to || m <= F.to);
+    const label = (m, i) => {
+      const [y, mm] = m.split("-");
+      return i === 0 || mm === "01" ? `${y.slice(2)}/${mm}` : `${mm}月`;
+    };
+    // 月份太多時隔月顯示標籤
+    const every = months.length > 14 ? 2 : 1;
+
+    $("ch-month").innerHTML = `
+      <div class="mplot">
+        ${[0, 1, 2, 3, 4].map((i) => `<div class="gl" style="bottom:${i * 25}%"><span class="num">${fmt(top * i / 4)}</span></div>`).join("")}
+        <div class="mcols">
+          ${months.map((m) => {
+            const d = data.get(m) || {}, t = tot(m);
+            return `<button type="button" class="mcol${byStart ? "" : " nofilter"}${selActive && !inSel(m) ? " dim" : ""}" data-m="${m}"
+              aria-label="${m.replace("-", "/")}：${t} 筆">
+              ${t ? `<span class="mv num">${fmt(t)}</span>` : ""}
+              <span class="stack" style="height:${(t / top * 100).toFixed(2)}%">
+                ${PLAN_ORDER.filter((p) => d[p]).map((p) => `<i style="height:${(d[p] / t * 100).toFixed(2)}%;background:${PLAN_COLOR[p]}"></i>`).join("")}
+              </span>
+            </button>`;
+          }).join("")}
+        </div>
+      </div>
+      <div class="mx">${months.map((m, i) => `<span>${i % every === 0 ? label(m, i) : ""}</span>`).join("")}</div>
+      <div class="mtip" hidden></div>`;
+
+    const chart = $("ch-month"), tip = chart.querySelector(".mtip");
+    const showTip = (col) => {
+      const m = col.dataset.m, d = data.get(m) || {}, t = tot(m);
+      tip.innerHTML = `<b>${m.replace("-", "/")} ${byStart ? "開課" : "開放報名"}</b>` +
+        PLAN_ORDER.map((p) => `<div><span><i style="background:${PLAN_COLOR[p]}"></i>${PLAN_SHORT[p]}</span><span class="num">${fmt(d[p] || 0)}</span></div>`).join("") +
+        `<div class="tot"><span>合計</span><span class="num">${fmt(t)}</span></div>`;
+      tip.hidden = false;
+      chart.querySelectorAll(".mcol.hot").forEach((x) => x.classList.remove("hot"));
+      col.classList.add("hot");
+      const cw = chart.clientWidth, x = col.offsetLeft + col.offsetWidth / 2, tw = tip.offsetWidth;
+      tip.style.left = Math.min(Math.max(0, x - tw / 2), cw - tw) + "px";
+      tip.style.top = "4px";
+    };
+    chart.querySelectorAll(".mcol").forEach((col) => {
+      col.addEventListener("pointerenter", () => showTip(col));
+      col.addEventListener("focus", () => showTip(col));
+      col.addEventListener("click", () => {
+        if (!byStart) { showTip(col); return; }
+        const m = col.dataset.m;
+        setFilter(F.from === m && F.to === m ? { from: "", to: "" } : { from: m, to: m });
+      });
+    });
+    chart.querySelector(".mplot").addEventListener("pointerleave", () => {
+      tip.hidden = true;
+      chart.querySelectorAll(".mcol.hot").forEach((x) => x.classList.remove("hot"));
+    });
+  }
+
+  function renderPivot() {
+    const list = ALL.filter((c) => matchExcept(c, "city", "plan"));
+    const plans = PLAN_ORDER.filter((p) => list.some((c) => c.plan === p));
+    const cell = new Map(), rowTot = new Map();
+    list.forEach((c) => {
+      if (!c.city) return;
+      const k = c.city + "|" + c.plan;
+      cell.set(k, (cell.get(k) || 0) + 1);
+      rowTot.set(c.city, (rowTot.get(c.city) || 0) + 1);
+    });
+    const cities = [...rowTot.keys()].sort((a, b) => rowTot.get(b) - rowTot.get(a));
+    if (!cities.length) { $("ch-pivot").innerHTML = `<tbody><tr><td class="zero">沒有資料</td></tr></tbody>`; return; }
+    const max = Math.max(...cell.values(), 1);
+    const shade = (n) => {
+      const r = n / max;
+      const pct = Math.round(18 + r * 82);
+      return `background:color-mix(in srgb, var(--accent) ${pct}%, var(--panel));color:${r > .45 ? "var(--accent-ink)" : "var(--text)"}`;
+    };
+    $("ch-pivot").innerHTML = `
+      <thead><tr><th>縣市</th>${plans.map((p) => `<th data-plan="${esc(p)}" class="${F.plan === p ? "on" : ""}" title="只篩選 ${esc(p)}">${PLAN_SHORT[p]}</th>`).join("")}<th>合計</th></tr></thead>
+      <tbody>${cities.map((city) => `<tr>
+        <th data-city="${esc(city)}" class="${F.city === city ? "on" : ""}" title="只篩選 ${esc(city)}">${esc(city)}</th>
+        ${plans.map((p) => {
+          const n = cell.get(city + "|" + p) || 0;
+          const on = F.city === city && F.plan === p;
+          return n
+            ? `<td class="num${on ? " on" : ""}" style="${shade(n)}" data-city="${esc(city)}" data-plan="${esc(p)}" title="${esc(city)} × ${esc(p)}：${n} 筆">${fmt(n)}</td>`
+            : `<td class="zero">·</td>`;
+        }).join("")}
+        <td class="sum num">${fmt(rowTot.get(city))}</td>
+      </tr>`).join("")}</tbody>`;
+  }
+
+  function renderCharts() {
+    renderPlanChart();
+    renderMonthChart();
+    renderThemeChart();
+    renderCityChart();
+    renderPivot();
+  }
+
+  function bindCharts() {
+    ["ch-plan", "ch-theme", "ch-city"].forEach((id) => {
+      $(id).addEventListener("click", (e) => {
+        const b = e.target.closest(".bar-row");
+        if (b) toggle(b.dataset.k, b.dataset.v);
+      });
+    });
+    $("theme-mode").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-mode]");
+      if (!b || b.dataset.mode === themeMode) return;
+      themeMode = b.dataset.mode;
+      $("theme-mode").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+      renderThemeChart();
+    });
+    if (!JOBS) $("theme-mode").hidden = true;
+    $("month-mode").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-mode]");
+      if (!b || b.dataset.mode === monthMode) return;
+      monthMode = b.dataset.mode;
+      $("month-mode").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+      renderMonthChart();
+    });
+    $("ch-pivot").addEventListener("click", (e) => {
+      const el = e.target.closest("[data-city],[data-plan]");
+      if (!el) return;
+      const city = el.dataset.city, plan = el.dataset.plan;
+      if (city && plan) {
+        const same = F.city === city && F.plan === plan;
+        setFilter(same ? { city: "", plan: "" } : { city, plan });
+      } else if (city) toggle("city", city);
+      else if (plan) toggle("plan", plan);
+    });
+  }
+
+  // ---------- 全部重算 ----------
+  function update(resetOpen = true) {
+    const list = ALL.filter((c) => matchExcept(c));
+    CUR = sortList(list);
+    if (resetOpen) openId = null;
+    renderStats(list);
+    renderTable();
+    renderCharts();
+    writeURL();
+  }
+
+  buildFilterOptions();
+  readURL();
+  syncInputs();
+  syncSort();
+  bindFilters();
+  bindTable();
+  bindCharts();
+  syncId();
+  $("nav-fav-n").textContent = favCount();
+  $("nav-fav").addEventListener("click", () => {
+    if (!favCount()) { toast("還沒有收藏，點課程名稱前的 ☆ 收藏"); return; }
+    setFilter({ quick: F.quick === "fav" ? "" : "fav" });
+    $("sec-result").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  document.querySelector(".stats").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-quick]");
+    if (!b) return;
+    setFilter({ quick: b.dataset.quick });
+    $("sec-result").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  renderSource();
+  update();
+  setupNavSpy();
+})();
+</script>
+</body>
+</html>
