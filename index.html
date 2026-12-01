@@ -483,6 +483,18 @@ button { font: inherit; color: inherit; }
 .ph { display: block; color: var(--text-3); }
 .tbl .c-fee { white-space: nowrap; }
 .stat .lbl .linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--danger); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.signup {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;
+  padding: 10px 20px; border-radius: 999px; font-weight: 700; font-size: 15px; text-decoration: none;
+  background: var(--well); color: var(--text); box-shadow: 4px 4px 10px var(--shadow-dark), -2px -2px 8px var(--shadow-light);
+}
+.signup.go { background: linear-gradient(145deg, #ff6b5e, #e0453a); color: #fff; }
+.signup:hover { filter: brightness(1.08); }
+.signup.sm { display: flex; width: max-content; margin-top: 8px; padding: 5px 14px; font-size: 13px; box-shadow: 2px 2px 6px var(--shadow-dark); }
+.signup-box { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 28px; padding: 16px 18px; border-radius: 16px; background: var(--well); }
+.steps { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.8; color: var(--text-2); flex: 1; min-width: 240px; }
+.steps b { color: var(--text); }
+.steps a { color: var(--accent); }
 .jobline { display: grid; gap: 6px; }
 .jobline div { padding: 8px 12px; border-radius: 10px; background: var(--well); }
 .jobline b { color: var(--text); }
@@ -603,6 +615,9 @@ button { font: inherit; color: inherit; }
   .tbl tr.row .c-fee { white-space: normal; }
   .tbl tr.row .ph { display: inline; }
   .tbl tr.row .ph::before { content: "・"; }
+  .signup-box { flex-direction: column; align-items: stretch; padding: 14px; }
+  .signup-box .signup { justify-content: center; }
+  .steps { min-width: 0; padding-left: 18px; }
   .idset > span { flex: 1; }
   .idset .qmark { order: 1; }
   .idset .seg { order: 2; flex: 1 1 100%; }
@@ -1173,8 +1188,19 @@ button { font: inherit; color: inherit; }
       <td class="c-date" data-label="開課">${slash(c.start)}${c.period ? `<span class="sub">${esc(c.period)}</span>` : ""}</td>
       <td class="c-fee" data-label="時數・費用">${c.hours ? fmt(c.hours) + " 小時" : ""}<span class="sub">${feeText(c)}</span></td>
       <td class="c-plan" data-label="計畫">${esc(c.plan)}<span class="sub">${esc(c.target)}</span></td>
-      <td class="c-status"><span class="tag ${STATUS_CLASS[c.status] || ""}">${esc(c.status)}</span>${countdown(c)}</td>
+      <td class="c-status"><span class="tag ${STATUS_CLASS[c.status] || ""}">${esc(c.status)}</span>${countdown(c)}${signupBtn(c, true)}</td>
     </tr>` + (openId === c.id ? detailHTML(c) : "");
+  }
+
+  // 報名按鈕：網站本身不能代為報名（官網要登入台灣就業通會員），直接開到官網課程頁，按「我要報名」即可
+  function signupBtn(c, small) {
+    if (!c.url) return "";
+    const open = c.status === "開放報名中";
+    const soon = c.status === "尚未開放報名";
+    const label = open ? (small ? "立即報名" : "我要報名（前往官網）") : soon ? (small ? "官網看" : "到官網看課程（尚未開放報名）") : (small ? "" : "到官網看課程");
+    if (!label) return "";
+    return `<a class="signup${open ? " go" : ""}${small ? " sm" : ""}" href="${esc(c.url)}" target="_blank" rel="noopener" data-link
+      title="${open ? "開啟官網課程頁，登入台灣就業通後按「我要報名」" : "開啟官網課程頁"}">${label} ↗</a>`;
   }
 
   function jobLines(c) {
@@ -1216,7 +1242,16 @@ button { font: inherit; color: inherit; }
       ${item("聯絡電話", esc(c.contact))}
       ${item("課程主題", `<span class="chips">${(c.themes || []).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</span>`)}
       ${item("課程內容", esc(c.content), "wide content")}
-      ${c.url ? `<div class="wide"><a class="btn small primary dlink" href="${esc(c.url)}" target="_blank" rel="noopener">到官網看完整課程與報名 ↗</a></div>` : ""}
+      ${c.url ? `<div class="wide signup-box">
+        ${signupBtn(c, false)}
+        <ol class="steps">
+          <li>先登入<b>台灣就業通</b>會員（沒有帳號先<a href="https://www.taiwanjobs.gov.tw/" target="_blank" rel="noopener">到台灣就業通免費註冊</a>）</li>
+          <li>在官網課程頁按紅色<b>「我要報名」</b>，確認資料送出</li>
+          <li>${c.target === "職前"
+            ? `依甄試日期${c.exam ? `（${slash(c.exam)}）` : ""}參加甄試，等「錄訓公告」`
+            : (c.plan === "產業人才投資方案" ? "依訓練單位通知繳費（先繳全額，結訓合格後請領補助）" : "依分署通知繳費、等錄訓通知")}</li>
+        </ol>
+      </div>` : ""}
     </dl></td></tr>`;
   }
 
